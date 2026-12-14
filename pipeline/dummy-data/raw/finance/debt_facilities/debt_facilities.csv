@@ -1,0 +1,6 @@
+facility_id,facility_name,lender,facility_type,limit_sar,drawn_sar,interest_rate_pct,maturity_date,as_of_date,data_origin
+FAC01,Term Loan A,Bank A,Term loan,127523447.48,127523447.48,7.2,2028-04-30,2026-10-01,dummy
+FAC02,Revolving Credit Facility,Bank B,Revolver,184816590.55,85015631.65,6.9,2027-10-31,2026-10-01,dummy
+FAC03,Murabaha Facility,Islamic Bank C,Murabaha,147596582.73,106269539.57,7.1,2028-01-31,2026-10-01,dummy
+FAC04,Project Finance - Residential,Bank D,Project finance,99627693.34,63761723.74,7.6,2027-07-31,2026-10-01,dummy
+FAC05,Sukuk (Private Placement),Institutional Investors,Sukuk,42507815.83,42507815.83,6.5,2028-11-30,2026-10-01,dummy

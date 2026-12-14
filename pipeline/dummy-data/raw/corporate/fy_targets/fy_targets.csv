@@ -1,0 +1,9 @@
+fy,kpi_code,kpi_name,category,unit,fy_target,ytd_actual,fy_outlook,fy_plus2_target,as_of_date,data_origin
+2026,T01,Revenue,Growth,SAR,2703821229.27,2296970466.06,2599828105.07,3920540782.44,2026-10-01,dummy
+2026,T02,EBITDA,Performance,SAR,225695178.69,193677305.58,219121532.71,327258009.11,2026-10-01,dummy
+2026,T03,EBITDA margin,Performance,%,8.43,8.43,8.43,12.22,2026-10-01,dummy
+2026,T04,Leads generated,Customer Acquisition,count,3831.52,3421,3831.52,5555.7,2026-10-01,dummy
+2026,T05,Bookings (contracts),Customer Acquisition,count,195.41,144,165.6,283.34,2026-10-01,dummy
+2026,T06,Lead-to-booking conversion,Customer Acquisition,%,5.14,4.21,4.21,7.45,2026-10-01,dummy
+2026,T07,Collection rate (collected / due),Cash,%,77.61,65.3,69.3,100,2026-10-01,dummy
+2026,T08,Construction progress (budget-weighted),Delivery,%,100,84.18,90.18,100,2026-10-01,dummy

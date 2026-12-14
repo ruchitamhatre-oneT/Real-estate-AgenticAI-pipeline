@@ -1,0 +1,11 @@
+city,expansion_status,priority,projects,existing_budget_sar,first_launch_date,planned_gdv_sar,capex_committed_sar,data_origin
+Madinah,Launched,Core,4,1943976000,,,,real
+Abha,Launched,Core,3,1215284000,2024-05-09,606565000,,real
+Riyadh,Launched,Core,4,1176902000,2024-02-03,201957000,,real
+Jeddah,Launched,Core,3,879993000,2025-05-09,445127000,,real
+Dubai,Launched,Growth,1,129811000,2024-03-03,220155000,,real
+Makkah,Approved,New Market,0,,2027-03-01,997233360,17598236,dummy
+Tabuk,Under Evaluation,New Market,0,,2027-07-01,351964715,2933039,dummy
+Yanbu,Under Evaluation,New Market,0,,2027-09-01,293303929,1466520,dummy
+Taif,Land Acquisition,New Market,0,,2027-05-01,645268644,11732157,dummy
+Dammam,Under Evaluation,New Market,0,,2027-11-01,469286287,2933039,dummy

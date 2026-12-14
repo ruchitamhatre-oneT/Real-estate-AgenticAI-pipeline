@@ -1,0 +1,19 @@
+﻿diff --git a/_original/re-03-gold.py b/re-03-gold.py
+index 8bca6f2..7821bbe 100644
+--- a/_original/re-03-gold.py
++++ b/re-03-gold.py
+@@ -68,7 +68,13 @@ VIEWS = [
+     "re_channel_roi", "re_price_vs_market", "re_demand_to_receipt", "fin_project_cashflow", 
+     "re_loan_pipeline", "cmp_rera_compliance", "re_land_bank", 
+     "fin_project_kpi_monthly", "con_schedule_kpi", "fin_company_pnl_monthly", "fin_cashflow_liquidity_monthly",
+-    "risk_early_warning_monthly", "fin_capital_value_kpi"
++    "risk_early_warning_monthly", "fin_capital_value_kpi",
++    # 4D BIM
++    "con_4d_progress_kpi", "con_4d_task_status", "con_4d_task_status_daily", "con_4d_level_progress", "con_4d_element_status",
++    # executive and customer service (dummy feeds)
++    "fin_cash_position_monthly", "fin_debt_facilities", "fin_capex_monthly", "fin_valuation_kpi", "fin_acquisitions",
++    "corp_fy_targets", "corp_strategic_initiatives", "corp_market_expansion", "risk_indicator_definitions",
++    "re_customer_service_summary"
+ ]
+ 
+ 

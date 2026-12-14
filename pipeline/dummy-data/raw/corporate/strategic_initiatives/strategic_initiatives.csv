@@ -1,0 +1,11 @@
+initiative_id,initiative_name,category,owner,start_date,end_date,percent_done,time_elapsed_pct,budget_sar,spent_sar,status,as_of_date,data_origin
+INI01,Madinah Market Entry,Market Expansion,Chief Strategy Officer,2026-01-05,2027-03-31,72,75.11,18000000,13847948,On Track,2026-12-09,dummy
+INI02,Madinah Central JV Integration,M&A Integration,CFO,2026-05-01,2027-01-31,68,80.73,9000000,6198697,At Risk,2026-12-09,dummy
+INI03,ERP & Project Controls Platform,Digital,CIO,2025-12-01,2027-02-28,66,82.16,22000000,14872104,At Risk,2026-12-09,dummy
+INI04,Customer Portal & CRM Upgrade,Customer Acquisition,Chief Commercial Officer,2026-02-01,2026-12-31,86,93.39,7000000,6325514,On Track,2026-12-09,dummy
+INI05,Broker Partnership Programme,Customer Acquisition,Chief Commercial Officer,2026-03-01,2026-11-30,92,100,4000000,3939875,On Track,2026-12-09,dummy
+INI06,Procurement Savings (Bulk Contracts),Cost Efficiency,Chief Procurement Officer,2026-01-01,2026-09-30,100,100,3000000,2825473,Completed,2026-12-09,dummy
+INI07,Modular Construction Pilot,Innovation,Chief Operating Officer,2026-04-01,2027-04-30,18,63.96,12000000,1978946,Delayed,2026-12-09,dummy
+INI08,Green Building Certification Programme,ESG,Head of Sustainability,2026-02-01,2026-12-31,82,93.39,5000000,4352808,At Risk,2026-12-09,dummy
+INI09,RCF Extension & Debt Refinancing,Capital Structure,Treasurer,2026-06-01,2027-01-31,74,78.28,2000000,1388082,On Track,2026-12-09,dummy
+INI10,Collections Automation,Cash Management,Head of Finance Ops,2026-03-01,2026-12-15,86,97.92,3500000,3079818,At Risk,2026-12-09,dummy

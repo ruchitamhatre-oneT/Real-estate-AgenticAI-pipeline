@@ -1,0 +1,22 @@
+Data end month: 2026-10-01   (P&L rows: 34, cash-flow rows: 34)
+LTM revenue 2,93,30,39,293   LTM EBITDA 24,79,80,310   LTM interest 2,93,30,393
+Debt drawn 42,50,78,158 (target 42,50,78,158)   implied blended rate on P&L interest: 6.90%
+Closing cash 10,20,55,667   minimum 9,44,95,988   undrawn credit 17,69,93,972
+Net debt 32,30,22,491   Net debt / LTM EBITDA 1.30x
+Cash identity check (max abs error): 0.01
+Equity injected in total: 1,98,99,06,791
+Tickets: 63 (14 open), mean CSAT 3.73
+FY target statuses: Revenue: outlook/target 96%; EBITDA: outlook/target 97%; EBITDA margin: outlook/target 100%; Leads generated: outlook/target 100%; Bookings (contracts): outlook/target 85%; Lead-to-booking conversion: outlook/target 82%; Collection rate (collected / due): outlook/target 89%; Construction progress (budget-weighted): outlook/target 89%
+Initiative statuses: Madinah Market Entry=On Track; Madinah Central JV Integration=At Risk; ERP & Project Controls Platform=At Risk; Customer Portal & CRM Upgrade=On Track; Broker Partnership Programme=On Track; Procurement Savings (Bulk Contracts)=Completed; Modular Construction Pilot=Delayed; Green Building Certification Programme=At Risk; RCF Extension & Debt Refinancing=On Track; Collections Automation=At Risk
+
+Files:
+finance/cash_position: 34 rows
+finance/debt_facilities: 5 rows
+finance/capex_monthly: 40 rows
+finance/valuation_inputs: 10 rows
+finance/acquisitions: 4 rows
+corporate/fy_targets: 8 rows
+corporate/strategic_initiatives: 10 rows
+corporate/market_expansion: 10 rows
+corporate/risk_indicators: 21 rows
+real-estate/service_tickets: 63 rows

@@ -1,0 +1,32 @@
+# env files (only *.example is committed)
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# local storage: keep only the sample construction inputs
+data/*
+!data/construction1/
+data/construction1/*
+!data/construction1/construction.json
+!data/construction1/ifc/
+!data/construction1/schedule/
+!data/construction1/progress/
+data/construction1/ifc/*
+!data/construction1/ifc/model.ifc
+data/construction1/schedule/*
+!data/construction1/schedule/schedule.csv
+data/construction1/progress/*
+!data/construction1/progress/progress.csv

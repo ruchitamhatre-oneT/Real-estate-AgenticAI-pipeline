@@ -1,0 +1,5 @@
+acquisition_id,name,acquisition_type,city,closed_date,status,price_sar,irr_at_close_pct,current_irr_pct,revenue_fy_sar,ebitda_fy_sar,data_origin
+ACQ01,Madinah Land Bank - Plot M7,Land bank,Madinah,2026-01-20,Phase 1 launched,26397354,24,26,,,dummy
+ACQ02,Madinah Central JV (40% stake),JV stake,Madinah,2026-05-12,Integration,73325982,21,17,17598236,3226343,dummy
+ACQ03,Abha Mountain Resort Land,Land bank,Abha,2026-09-18,Closing (forecast),27863873,19,19,,,dummy
+ACQ04,Contracting Co. Acquisition (100%),Company,Riyadh,2025-08-25,Operating,93857257,18,20,117321572,14078589,dummy
