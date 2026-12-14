@@ -13,11 +13,11 @@ published data product and lineage exist.
 ## Today (development)
 
 ```
-Browser  ->  Next.js server (lib/athena.js)  ->  Athena  ->  gold views
+Browser  ->  Next.js server (lib/athena.ts)  ->  Athena  ->  gold views
                   uses personal SSO keys from .env
 ```
 
-- Pages call `getView("<view name>")` in `lib/athena.js`. This is the only file that talks to AWS.
+- Pages call `getView("<view name>")` in `lib/athena.ts`. This is the only file that talks to AWS.
 - Credentials are temporary SSO keys in `.env`. They expire and belong to one person.
 - The browser never receives AWS keys, only rows of data.
 - Overview, Pre-Sales, Post-Sales, Projects and the Executive performance and risk tabs read real
@@ -50,12 +50,12 @@ Why read through an API instead of calling Athena directly:
 
 ## How the switch fits the current code (about one file)
 
-1. Replace the body of `getView()` in `lib/athena.js`. It would call
+1. Replace the body of `getView()` in `lib/athena.ts`. It would call
    `GET {API_BASE_URL}/views/{name}` with a token instead of running Athena queries.
 2. Keep the return shape `{ data, error }`. No page, chart or component changes.
 3. Replace the `ATHENA_*` and `AWS_*` entries in `.env` with `API_BASE_URL` and the token setting.
 4. Build the Lambda to run an allow-listed query per view name, the same list as `VIEWS` in
-   `lib/athena.js`, and return JSON with numeric fields already converted.
+   `lib/athena.ts`, and return JSON with numeric fields already converted.
 
 ## Multi-client use
 

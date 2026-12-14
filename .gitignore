@@ -1,3 +1,9 @@
 .env
 node_modules/
 .next/
+.env.*
+!.env.example
+# Colleague's 4D-BIM source (backend holds credentials). Reference copy only, never commit.
+4D-BIM/
+tsconfig.tsbuildinfo
+next-env.d.ts

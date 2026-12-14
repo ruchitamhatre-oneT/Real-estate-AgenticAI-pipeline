@@ -1,8 +1,8 @@
 # KPI definitions
 
 Every KPI the dashboard shows today, its formula, and the gold table and columns it uses.
-Column details are in `DATA_SCHEMA.md`. Formulas live in `lib/presales.js`, `lib/postsales.js`
-and `lib/format.js`, and in the pages under `app/`.
+Column details are in `DATA_SCHEMA.md`. Formulas live in `lib/presales.ts`, `lib/postsales.ts`
+and `lib/format.ts`, and in the pages under `app/`.
 
 ## Computed in the gold layer (read as-is)
 
@@ -69,8 +69,8 @@ Not available: customer tickets and CSAT. No table holds them.
 | Portfolio CPI | Total earned value / total actual cost | `con_project_scorecard` |
 | Portfolio SPI | Total earned value / total planned value | `con_project_scorecard` |
 | Cost overrun % (per project) | (actual cost - earned value) / earned value | `con_project_scorecard` |
-| Cost flag | Red above +5%, amber above 0% | threshold set in `ExecutiveView.jsx` |
-| Schedule flag | Red at -20 pts or worse, amber -10 to -20 | threshold set in `ExecutiveView.jsx` |
+| Cost flag | Red above +5%, amber above 0% | threshold set in `ExecutiveView.tsx` |
+| Schedule flag | Red at -20 pts or worse, amber -10 to -20 | threshold set in `ExecutiveView.tsx` |
 | Delayed / At Risk counts | Count by `health_status` | `con_project_scorecard` |
 | Concentration by city or type | Sum of `contract_value_sar` per group / total | `con_project_scorecard` |
 

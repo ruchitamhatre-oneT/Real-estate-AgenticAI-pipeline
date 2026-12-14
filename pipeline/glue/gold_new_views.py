@@ -70,6 +70,13 @@ SELECT
 FROM s3t_catalog.silver.con_4d_level_status
 GROUP BY construction, `date`, is_past, level, level_order""").show()
 
+spark.sql("""CREATE MATERIALIZED VIEW IF NOT EXISTS s3t_catalog.gold.con_4d_progress_history
+AS
+SELECT
+  construction, task_code, task_name, contractor, report_date, percent_complete,
+  actual_start, actual_end, actual_cost, remarks, reported_by, report_source_file, source_version
+FROM s3t_catalog.silver.con_4d_progress_reports""").show()
+
 spark.sql("""CREATE MATERIALIZED VIEW IF NOT EXISTS s3t_catalog.gold.con_4d_element_status
 AS
 SELECT
@@ -212,6 +219,7 @@ GROUP BY t.re_project_id, p.project_name""").show()
 # ======================================================================== add these to VIEWS in re-03-gold.py
 NEW_GOLD_VIEWS = [
     "con_4d_progress_kpi", "con_4d_task_status", "con_4d_task_status_daily", "con_4d_level_progress", "con_4d_element_status",
+    "con_4d_progress_history",
     "fin_cash_position_monthly", "fin_debt_facilities", "fin_capex_monthly", "fin_valuation_kpi", "fin_acquisitions",
     "corp_fy_targets", "corp_strategic_initiatives", "corp_market_expansion", "risk_indicator_definitions",
     "re_customer_service_summary",

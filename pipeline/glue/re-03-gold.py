@@ -71,6 +71,7 @@ VIEWS = [
     "risk_early_warning_monthly", "fin_capital_value_kpi",
     # 4D BIM
     "con_4d_progress_kpi", "con_4d_task_status", "con_4d_task_status_daily", "con_4d_level_progress", "con_4d_element_status",
+    "con_4d_progress_history",
     # executive and customer service (dummy feeds)
     "fin_cash_position_monthly", "fin_debt_facilities", "fin_capex_monthly", "fin_valuation_kpi", "fin_acquisitions",
     "corp_fy_targets", "corp_strategic_initiatives", "corp_market_expansion", "risk_indicator_definitions",

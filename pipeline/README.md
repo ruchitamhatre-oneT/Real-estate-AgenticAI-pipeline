@@ -1,20 +1,20 @@
 # Adding the 4D BIM feeds and the dummy executive feeds to your Glue pipeline
 
-Status: patched copies are written and syntax-checked. NOTHING has been applied to AWS and no Glue job has been run.
-The live jobs are untouched. Only read-only calls were made (Glue GetJob, S3 list and get, Athena SELECT).
+Status: applied. The patched bronze, silver and gold jobs run in AWS and the counts below were verified (December 2026).
+Still to do: create `con_4d_progress_history` (one cell in `gold_new_views.py`) and redeploy `re-03-gold.py`.
 
 ## What changes, and why this way
 
 Your pipeline is three Glue jobs. Each has a fixed list of tables, so each needs a small edit:
 
-| Job | What it does for new tables | Change (see the .diff files) |
+| Job | What it does for new tables | Change (compare with `_original/`) |
 |---|---|---|
 | `re-01-bronze` | Reads `raw/<domain>/<topic>/*.csv`, keeps every version, adds `source_file`, `ingestion_timestamp` | Adds 7 `4d_*` topics, `service_tickets`, two new domains (`finance`, `corporate`) and a prefix map. Renames a CSV column called `source_file` (the progress report file has one) so it cannot clash with the metadata column. |
 | `re-02-silver` | Types, validates, de-duplicates, MERGEs | Adds 17 entries to `SPEC` (36 to 53 tables), 3 to `REQUIRED`, 1 to `FK`. Validated statically: every key, required column and foreign key points at a real column or table. |
-| `re-03-gold` | Refreshes materialized views | Adds 15 view names to `VIEWS`. The views themselves are created once from `gold_new_views.py`. |
+| `re-03-gold` | Refreshes materialized views | Adds 16 view names to `VIEWS`. The views themselves are created once from `gold_new_views.py`. |
 
-Files in `pipeline/glue/`: `re-01-bronze.py`, `re-02-silver.py`, `re-03-gold.py` (patched copies), `*.diff` (what changed),
-`_original/` (your current scripts, as downloaded), `gold_new_views.py` (the 15 `CREATE MATERIALIZED VIEW` statements).
+Files in `pipeline/glue/`: `re-01-bronze.py`, `re-02-silver.py`, `re-03-gold.py` (the versions now running in Glue),
+`_original/` (the scripts before this change, for rollback), `gold_new_views.py` (the 16 `CREATE MATERIALIZED VIEW` statements).
 
 Tables created (bronze and silver have the same names):
 
@@ -22,7 +22,7 @@ Tables created (bronze and silver have the same names):
 - Dummy finance: `fin_cash_position`, `fin_debt_facilities`, `fin_capex_monthly`, `fin_valuation_inputs`, `fin_acquisitions`
 - Dummy corporate: `corp_fy_targets`, `corp_strategic_initiatives`, `corp_market_expansion`, `corp_risk_indicators`
 - Dummy customer service: `re_service_tickets`
-- Gold (15 views): `con_4d_progress_kpi`, `con_4d_task_status`, `con_4d_task_status_daily`, `con_4d_level_progress`, `con_4d_element_status`,
+- Gold (16 views): `con_4d_progress_kpi`, `con_4d_task_status`, `con_4d_task_status_daily`, `con_4d_level_progress`, `con_4d_element_status`, `con_4d_progress_history`,
   `fin_cash_position_monthly`, `fin_debt_facilities`, `fin_capex_monthly`, `fin_valuation_kpi`, `fin_acquisitions`,
   `corp_fy_targets`, `corp_strategic_initiatives`, `corp_market_expansion`, `risk_indicator_definitions`, `re_customer_service_summary`
 
@@ -55,7 +55,7 @@ aws s3 cp s3://$A/scripts/re-02-silver.py s3://$A/scripts/backup/re-02-silver.py
 aws s3 cp pipeline/glue/re-01-bronze.py   s3://$A/scripts/re-01-bronze.py
 aws s3 cp pipeline/glue/re-02-silver.py   s3://$A/scripts/re-02-silver.py
 ```
-(Or paste the files into the Script tab of each job in Glue Studio.) Review the `.diff` files first.
+(Or paste the files into the Script tab of each job in Glue Studio.) Compare with `_original/` first.
 Do the same for `re-03-gold.py` in step 6, not now.
 
 **3. Run `re-01-bronze`.** In the log, look for lines like `[bronze.con_4d_kpi_daily] new rows to ingest: 215`.
@@ -69,7 +69,7 @@ SELECT table_name, count(*) FROM "silver"."dq_rejects" WHERE table_name LIKE 'co
 ```
 Anything in `dq_rejects` shows the reason (bad date, missing key). Fix the CSV and re-upload, then run both jobs again.
 
-**5. Create the 4D gold views (once).** In your Glue notebook (same setup as `Gold-table.ipynb`), run the first five cells of
+**5. Create the 4D gold views (once).** In your Glue notebook (same setup as `Gold-table.ipynb`), run the first six cells of
 `pipeline/glue/gold_new_views.py` (the "4D BIM" block), one at a time.
 
 **6. Add the view names to `re-03-gold`** (replace the script with `pipeline/glue/re-03-gold.py`, after backing it up) and run it.
@@ -110,7 +110,3 @@ SELECT status, count(*) FROM "gold"."corp_strategic_initiatives" GROUP BY 1;
   Your existing bronze job already creates tables, so this is likely fine.
 - **dq_rejects.** It is replaced per table on each run. Look at it after the first silver run before building dashboards on the data.
 
-## After this works
-
-Build the dashboard pages: 4D Construction (progress, task status, level progress, links into the 4D viewer),
-the remaining Executive tabs, and the Customer Service tab.

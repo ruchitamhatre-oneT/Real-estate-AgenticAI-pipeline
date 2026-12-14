@@ -1,0 +1,65 @@
+/*
+ * Minimal reset for the 4D viewer, scoped to .bim4d.
+ * Tailwind's global preflight is NOT loaded, so the rest of the dashboard keeps its own styles.
+ * ".bim4d :where(x)" has class specificity: it beats app/globals.css element rules (h1, td, ...),
+ * and Tailwind utilities (loaded after this file, same specificity) still win over it.
+ */
+.bim4d,
+.bim4d *,
+.bim4d ::before,
+.bim4d ::after {
+  box-sizing: border-box;
+  border: 0 solid;
+}
+.bim4d {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+.bim4d :where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.bim4d :where(p, dl, dd, figure, blockquote, pre) {
+  margin: 0;
+}
+.bim4d :where(ol, ul, menu) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bim4d :where(table) {
+  border-collapse: collapse;
+}
+.bim4d :where(th, td) {
+  padding: 0;
+  border-bottom: 0;
+  text-align: inherit;
+  font-weight: inherit;
+}
+.bim4d :where(a) {
+  color: inherit;
+  text-decoration: inherit;
+}
+.bim4d :where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background-color: transparent;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+}
+.bim4d :where(button, [role="button"]) {
+  cursor: pointer;
+}
+.bim4d :where(img, svg, video, canvas) {
+  display: block;
+  vertical-align: middle;
+}
+.bim4d :where(img, video) {
+  max-width: 100%;
+  height: auto;
+}
