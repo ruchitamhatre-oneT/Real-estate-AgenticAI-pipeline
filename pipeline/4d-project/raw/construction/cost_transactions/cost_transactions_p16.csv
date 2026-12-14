@@ -1,0 +1,10 @@
+txn_id,project_id,txn_date,cost_category,vendor_id,amount_sar,description
+P16-T-SITE-MOB,P16,2026-08-14,Subcontract,,7800.00,"Site mobilisation and setup (Main Contractor), actual cost to 2026-11-18"
+P16-T-FDN-FTG,P16,2026-09-04,Subcontract,,43500.00,"Foundation footings (ABC Civil Works), actual cost to 2026-11-18"
+P16-T-FDN-WAL,P16,2026-09-28,Subcontract,,39500.00,"Foundation walls (ABC Civil Works), actual cost to 2026-11-18"
+P16-T-L1-SLB,P16,2026-10-14,Subcontract,,57000.00,"Level 1 slabs (ABC Civil Works), actual cost to 2026-11-18"
+P16-T-L1-WAL,P16,2026-10-28,Subcontract,,60000.00,"Level 1 walls (XYZ Masonry), actual cost to 2026-11-18"
+P16-T-L1-STR,P16,2026-11-16,Subcontract,,11000.00,"Level 1 stairs (Steel Frame Ltd), actual cost to 2026-11-18"
+P16-T-L1-BEM,P16,2026-11-17,Subcontract,,15500.00,"Level 1 beams (Steel Frame Ltd), actual cost to 2026-11-18"
+P16-T-L1-DRW,P16,2026-11-06,Subcontract,,13000.00,"Level 1 doors and windows (Glaze & Door Co), actual cost to 2026-11-18"
+P16-T-L2-SLB,P16,2026-11-17,Subcontract,,18000.00,"Level 2 slabs (ABC Civil Works), actual cost to 2026-11-18"

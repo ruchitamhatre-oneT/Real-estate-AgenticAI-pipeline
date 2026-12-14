@@ -3,6 +3,10 @@
 Status: applied. The patched bronze, silver and gold jobs run in AWS and the counts below were verified (December 2026).
 Still to do: create `con_4d_progress_history` (one cell in `gold_new_views.py`) and redeploy `re-03-gold.py`.
 
+Orchestration: EventBridge `re-raw-upload-rule` -> Step Functions `re-lakehouse-pipeline` (bronze -> silver -> gold).
+The QuickSight refresh steps were removed on 2026-12-14 (the website replaces QuickSight); definition in `stepfunctions/`.
+Project P16 (the 4D model's building) was appended through `4d-project/raw/construction/*/*_p16.csv`.
+
 ## What changes, and why this way
 
 Your pipeline is three Glue jobs. Each has a fixed list of tables, so each needs a small edit:

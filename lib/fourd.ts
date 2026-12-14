@@ -4,10 +4,13 @@
 //   construction  = the `construction` column in the con_4d_* gold views (schedule, progress, status data)
 //   modelVersion  = folder of the published model package (model.glb + elements.json)
 //   stallDays / lateStartEnabled = the status rules the 4D engine used, shown in the viewer
+//   weighting     = how task progress rolls up to project %. "cost" (planned cost) is what con_project_scorecard
+//                   uses; "duration" is the 4D engine's own rule. Use "cost" when the project's schedule is also
+//                   loaded into con_activities, so the project KPIs and the 4D section show the same numbers.
 //
-// TEMPORARY: P01 -> construction1 is a placeholder. construction1 is a sample duplex whose schedule is not
-// P01's. docs/4D_INTEGRATION.md ("Connecting models to real projects") replaces this map with the
-// gold view con_4d_models and uses the project id as the construction code.
+// P16 is the 4D BIM building (Duplex Residence - Block A). Its 16 tasks, progress and cost are loaded twice from
+// the same source: as the 4D export (raw/construction/4d_*  -> con_4d_*, construction1) and as project P16
+// (raw/construction/{projects,activities,cost_transactions,progress_monthly}/*_p16.csv -> con_project_scorecard).
 export interface FourDModel {
   construction: string;
   name: string;
@@ -15,16 +18,18 @@ export interface FourDModel {
   modelVersion: number;
   stallDays: number;
   lateStartEnabled: boolean;
+  weighting: "cost" | "duration";
 }
 
 export const FOURD_PROJECTS: Record<string, FourDModel> = {
-  P01: {
+  P16: {
     construction: "construction1",
     name: "Duplex Residence - Block A",
     location: "Pune, Maharashtra",
     modelVersion: 1,
     stallDays: 7,
     lateStartEnabled: true,
+    weighting: "cost",
   },
 };
 

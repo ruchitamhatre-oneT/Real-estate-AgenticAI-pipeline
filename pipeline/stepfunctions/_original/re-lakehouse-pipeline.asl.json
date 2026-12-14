@@ -1,0 +1,255 @@
+{
+  "Comment": "Real-estate lakehouse pipeline (Bronze -> Silver -> Gold -> QuickSight SPICE refresh). Started by EventBridge when a .csv/.json lands in s3://re-lakehouse-raw/raw/. Uploading many files at once starts many executions: only the oldest runs, one follower waits to pick up late files, the rest skip.",
+  "StartAt": "Wait for upload batch",
+  "States": {
+    "Wait for upload batch": {
+      "Type": "Wait",
+      "Comment": "Let a multi-file upload finish so one run picks up all files.",
+      "Seconds": 90,
+      "Next": "List running executions"
+    },
+    "List running executions": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sfn:listExecutions",
+      "Parameters": {
+        "StateMachineArn.$": "$$.StateMachine.Id",
+        "StatusFilter": "RUNNING",
+        "MaxResults": 100
+      },
+      "ResultSelector": {
+        "Executions.$": "$.Executions"
+      },
+      "ResultPath": "$.running",
+      "Next": "Find oldest"
+    },
+    "Find oldest": {
+      "Type": "Pass",
+      "Comment": "ListExecutions returns newest first, so the last item is the oldest running execution.",
+      "Parameters": {
+        "me.$": "$$.Execution.Id",
+        "count.$": "States.ArrayLength($.running.Executions)",
+        "oldest.$": "States.ArrayGetItem($.running.Executions, States.MathAdd(States.ArrayLength($.running.Executions), -1))"
+      },
+      "ResultPath": "$.pos",
+      "Next": "Am I the oldest?"
+    },
+    "Am I the oldest?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.pos.oldest.ExecutionArn",
+          "StringEqualsPath": "$.pos.me",
+          "Next": "Bronze (re-01-bronze)"
+        }
+      ],
+      "Default": "Find second oldest"
+    },
+    "Find second oldest": {
+      "Type": "Pass",
+      "Parameters": {
+        "me.$": "$.pos.me",
+        "second.$": "States.ArrayGetItem($.running.Executions, States.MathAdd(States.ArrayLength($.running.Executions), -2))"
+      },
+      "ResultPath": "$.pos",
+      "Next": "Am I next in line?"
+    },
+    "Am I next in line?": {
+      "Type": "Choice",
+      "Comment": "The second-oldest waits for the current run, then runs once more to load files that arrived during it. Everyone else skips: the follower will load their files.",
+      "Choices": [
+        {
+          "Variable": "$.pos.second.ExecutionArn",
+          "StringEqualsPath": "$.pos.me",
+          "Next": "Wait for current run"
+        }
+      ],
+      "Default": "Skipped - another run will load these files"
+    },
+    "Wait for current run": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "List running executions"
+    },
+    "Skipped - another run will load these files": {
+      "Type": "Succeed"
+    },
+    "Bronze (re-01-bronze)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-01-bronze"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Silver (re-02-silver)"
+    },
+    "Silver (re-02-silver)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-02-silver"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Gold (re-03-gold)"
+    },
+    "Gold (re-03-gold)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-03-gold"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "QuickSight datasets"
+    },
+    "QuickSight datasets": {
+      "Type": "Pass",
+      "Comment": "SPICE dataset IDs to refresh after Gold. Replace each value with the real DataSetId (QuickSight dataset URL .../data-sets/<id>/... or `aws quicksight list-data-sets`). Remove Direct Query datasets: they need no refresh.",
+      "Parameters": {
+        "DataSetIds": [
+          "REPLACE-con_project_scorecard",
+          "REPLACE-con_scurve_monthly",
+          "REPLACE-con_cost_monthly",
+          "REPLACE-con_milestones",
+          "REPLACE-re_inventory_summary",
+          "REPLACE-re_sales_monthly",
+          "REPLACE-re_sales_funnel",
+          "REPLACE-re_installments",
+          "REPLACE-re_possessions",
+          "REPLACE-re_collections_monthly"
+        ]
+      },
+      "ResultPath": "$.quicksight",
+      "Next": "Refresh QuickSight SPICE"
+    },
+    "Refresh QuickSight SPICE": {
+      "Type": "Map",
+      "Comment": "Starts a SPICE refresh for every dataset (2 at a time). The refresh runs in QuickSight; the pipeline does not wait for it to finish.",
+      "ItemsPath": "$.quicksight.DataSetIds",
+      "MaxConcurrency": 2,
+      "ItemProcessor": {
+        "ProcessorConfig": {
+          "Mode": "INLINE"
+        },
+        "StartAt": "Start SPICE refresh",
+        "States": {
+          "Start SPICE refresh": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::aws-sdk:quicksight:createIngestion",
+            "Parameters": {
+              "AwsAccountId": "904188855316",
+              "DataSetId.$": "$",
+              "IngestionId.$": "States.Format('pipeline-{}', States.UUID())",
+              "IngestionType": "FULL_REFRESH"
+            },
+            "Retry": [
+              {
+                "ErrorEquals": [
+                  "QuickSight.ThrottlingException",
+                  "QuickSight.InternalFailureException"
+                ],
+                "IntervalSeconds": 10,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
+            "Catch": [
+              {
+                "ErrorEquals": [
+                  "QuickSight.ResourceExistsException",
+                  "QuickSight.LimitExceededException"
+                ],
+                "ResultPath": "$.error",
+                "Next": "Refresh already running or daily limit hit"
+              }
+            ],
+            "End": true
+          },
+          "Refresh already running or daily limit hit": {
+            "Type": "Succeed",
+            "Comment": "Not a pipeline failure: the data in Gold is correct, the dashboard picks it up on the next refresh."
+          }
+        }
+      },
+      "ResultPath": null,
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Dashboard refresh failed"
+        }
+      ],
+      "Next": "Pipeline succeeded"
+    },
+    "Dashboard refresh failed": {
+      "Type": "Fail",
+      "Error": "QuickSightRefreshFailed",
+      "Cause": "Bronze, Silver and Gold all succeeded, but starting a QuickSight SPICE refresh failed (wrong DataSetId or missing quicksight:CreateIngestion permission). Open the Map step to see which dataset."
+    },
+    "Pipeline succeeded": {
+      "Type": "Succeed"
+    },
+    "Pipeline failed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "A Glue job failed. Click the red step in the graph to see which one and why."
+    }
+  }
+}

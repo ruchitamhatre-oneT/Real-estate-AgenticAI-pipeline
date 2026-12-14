@@ -1,0 +1,17 @@
+activity_id,project_id,phase,activity_name,weight_pct,planned_start,planned_end,actual_start,actual_end,planned_pct_complete,actual_pct_complete,data_date
+P16-T-SITE-MOB,P16,Mobilization,Site mobilisation and setup,1.39,2026-08-03,2026-08-14,2026-08-03,2026-08-14,100.00,100.00,2026-11-18
+P16-T-FDN-FTG,P16,Substructure,Foundation footings,7.32,2026-08-17,2026-09-04,2026-08-17,2026-09-04,100.00,100.00,2026-11-18
+P16-T-FDN-WAL,P16,Substructure,Foundation walls,6.62,2026-09-07,2026-09-25,2026-09-07,2026-09-28,100.00,100.00,2026-11-18
+P16-T-L1-SLB,P16,Superstructure,Level 1 slabs,9.58,2026-09-28,2026-10-09,2026-09-29,2026-10-14,100.00,100.00,2026-11-18
+P16-T-L1-WAL,P16,Superstructure,Level 1 walls,10.63,2026-10-12,2026-10-30,2026-10-12,2026-10-28,100.00,100.00,2026-11-18
+P16-T-L1-STR,P16,Superstructure,Level 1 stairs,3.14,2026-10-19,2026-11-13,2026-10-20,,100.00,60.00,2026-11-18
+P16-T-L1-BEM,P16,Superstructure,Level 1 beams,4.18,2026-10-26,2026-11-27,2026-10-26,,72.70,65.00,2026-11-18
+P16-T-L1-DRW,P16,Finishes,Level 1 doors and windows,5.75,2026-11-02,2026-12-04,2026-11-02,,51.50,40.00,2026-11-18
+P16-T-L2-SLB,P16,Superstructure,Level 2 slabs,9.06,2026-11-09,2026-11-27,2026-11-10,,52.60,35.00,2026-11-18
+P16-T-L2-WAL,P16,Superstructure,Level 2 walls,10.45,2026-11-30,2026-12-18,,,0.00,0.00,2026-11-18
+P16-T-L1-FIN,P16,Finishes,Level 1 finishes,5.05,2026-12-07,2026-12-24,,,0.00,0.00,2026-11-18
+P16-T-L2-BEM,P16,Superstructure,Level 2 beams,4.01,2026-12-14,2027-01-08,,,0.00,0.00,2026-11-18
+P16-T-L2-DRW,P16,Finishes,Level 2 doors and windows,7.14,2027-01-04,2027-01-29,,,0.00,0.00,2026-11-18
+P16-T-RF-PAR,P16,Superstructure,Roof parapet walls,2.09,2027-01-11,2027-01-22,,,0.00,0.00,2026-11-18
+P16-T-RF-ROF,P16,Superstructure,Roof structure and skylights,8.19,2027-01-18,2027-02-12,,,0.00,0.00,2026-11-18
+P16-T-L2-FIN,P16,Finishes,Level 2 finishes,5.40,2027-02-01,2027-02-19,,,0.00,0.00,2026-11-18

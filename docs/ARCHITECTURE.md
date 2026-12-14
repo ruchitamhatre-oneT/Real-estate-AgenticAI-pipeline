@@ -71,3 +71,27 @@ in the Gold layer, not in the website.
 3. Set Lake Formation permissions for a dashboard role.
 4. Build the API Gateway and Lambda layer, then point `getView()` at it.
 5. Add the MCP front door and the AI features last.
+
+## Decisions and context (December 2026)
+
+- **No QuickSight.** QuickSight could not read the Iceberg/S3 Tables gold layer well, so this website replaces it.
+  The QuickSight SPICE refresh steps were removed from the `re-lakehouse-pipeline` state machine on 2026-12-14
+  (it now ends after Gold). Live definition: `pipeline/stepfunctions/re-lakehouse-pipeline.asl.json`; previous one in
+  `pipeline/stepfunctions/_original/`.
+- **Pipeline trigger.** EventBridge rule `re-raw-upload-rule` (S3 object created, `raw/*.csv|*.json` in
+  `re-lakehouse-raw-ot`) starts the state machine: wait 90 s for the batch, de-duplicate concurrent runs,
+  then `re-01-bronze` -> `re-02-silver` -> `re-03-gold`.
+- **AI access to Gold (MCP), secured with Cognito.** Being added alongside the website:
+  - User Pool `ap-south-1_Om4DmUe3B`, hosted UI domain `re-lakehouse-ot-904188855316`, access group `gold-readers`.
+  - App clients: `7m7ddqbgq85of7tdt5csccpkdj` (server side, token validation in the Lambdas) and
+    `4rrp76nl8kcdvkgm0q4ifrpg9i` (public/browser client, hosted-UI login).
+  - Entry points: API Gateway HTTP API `tgtdczjdoj` -> Lambda `re-lakehouse-mcp-gw`, and the Function URL of Lambda
+    `re-lakehouse-mcp`. Both check the JWT and `gold-readers` membership inside the Lambda (no gateway authorizer) and
+    query Athena (workgroup `primary`) on the same gold views as the website.
+  - **Website login should reuse this pool** (browser client + `gold-readers`, or a separate `dashboard-users` group),
+    so one identity covers the dashboard and the AI tools. When the website moves off personal SSO keys, its server can
+    call the same gateway with the user's token instead of holding AWS keys.
+  - Keep in mind: the `con_*`, `re_*`, `fin_*`, `corp_*` gold views and their column names are now read by three
+    consumers (website, MCP Lambdas, pipeline checks). Renaming a view or column needs all three updated.
+  - Auth failures only show in the Lambdas' CloudWatch logs, not in API Gateway access logs. Adding a Cognito JWT
+    authorizer on the HTTP API would reject bad tokens at the gateway.

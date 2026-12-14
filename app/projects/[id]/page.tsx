@@ -11,6 +11,8 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 
 export const dynamic = "force-dynamic";
 
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export default async function ProjectPage({ params, searchParams }: Props) {
   const { id } = await params;
   const { view } = await searchParams;
@@ -28,6 +30,18 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   if (!p) notFound();
 
   const fourd = fourdFeeds ? loaded(...(await fourdFeeds)) : null;
+
+  // Project % weighted by planned cost (earned value / planned value over total planned cost), the same rule as
+  // con_project_scorecard, so the 4D section and the KPI cards above show the same numbers.
+  const kpiRows =
+    link?.weighting === "cost" && fourd?.rows
+      ? fourd.rows[0].map((r) => {
+          if (!r.planned_cost_total) return r;
+          const actual = r.is_past && r.earned_value != null ? round2((100 * r.earned_value) / r.planned_cost_total) : r.actual_percent;
+          const planned = r.planned_value != null ? round2((100 * r.planned_value) / r.planned_cost_total) : r.planned_percent;
+          return { ...r, actual_percent: actual, planned_percent: planned, schedule_variance_pct: actual == null ? null : round2(actual - planned) };
+        })
+      : fourd?.rows?.[0];
 
   return (
     <>
@@ -57,7 +71,7 @@ export default async function ProjectPage({ params, searchParams }: Props) {
       {link && fourd?.rows && (
         <Construction4D
           construction={link.construction}
-          kpi={fourd.rows[0]}
+          kpi={kpiRows ?? fourd.rows[0]}
           tasks={fourd.rows[1].map(({ viewer_url: _unused, ...t }) => t)}
           levels={fourd.rows[2]}
           initialView={typeof view === "string" ? view : null}

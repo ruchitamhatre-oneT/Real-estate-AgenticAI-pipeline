@@ -1,0 +1,169 @@
+{
+  "Comment": "Real-estate lakehouse pipeline (Bronze -> Silver -> Gold). Started by EventBridge when a .csv/.json lands in s3://re-lakehouse-raw-ot/raw/. The dashboard website reads Gold directly through Athena, so no BI refresh step is needed. Uploading many files at once starts many executions: only the oldest runs, one follower waits to pick up late files, the rest skip.",
+  "StartAt": "Wait for upload batch",
+  "States": {
+    "Wait for upload batch": {
+      "Type": "Wait",
+      "Comment": "Let a multi-file upload finish so one run picks up all files.",
+      "Seconds": 90,
+      "Next": "List running executions"
+    },
+    "List running executions": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:sfn:listExecutions",
+      "Parameters": {
+        "StateMachineArn.$": "$$.StateMachine.Id",
+        "StatusFilter": "RUNNING",
+        "MaxResults": 100
+      },
+      "ResultSelector": {
+        "Executions.$": "$.Executions"
+      },
+      "ResultPath": "$.running",
+      "Next": "Find oldest"
+    },
+    "Find oldest": {
+      "Type": "Pass",
+      "Comment": "ListExecutions returns newest first, so the last item is the oldest running execution.",
+      "Parameters": {
+        "me.$": "$$.Execution.Id",
+        "count.$": "States.ArrayLength($.running.Executions)",
+        "oldest.$": "States.ArrayGetItem($.running.Executions, States.MathAdd(States.ArrayLength($.running.Executions), -1))"
+      },
+      "ResultPath": "$.pos",
+      "Next": "Am I the oldest?"
+    },
+    "Am I the oldest?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.pos.oldest.ExecutionArn",
+          "StringEqualsPath": "$.pos.me",
+          "Next": "Bronze (re-01-bronze)"
+        }
+      ],
+      "Default": "Find second oldest"
+    },
+    "Find second oldest": {
+      "Type": "Pass",
+      "Parameters": {
+        "me.$": "$.pos.me",
+        "second.$": "States.ArrayGetItem($.running.Executions, States.MathAdd(States.ArrayLength($.running.Executions), -2))"
+      },
+      "ResultPath": "$.pos",
+      "Next": "Am I next in line?"
+    },
+    "Am I next in line?": {
+      "Type": "Choice",
+      "Comment": "The second-oldest waits for the current run, then runs once more to load files that arrived during it. Everyone else skips: the follower will load their files.",
+      "Choices": [
+        {
+          "Variable": "$.pos.second.ExecutionArn",
+          "StringEqualsPath": "$.pos.me",
+          "Next": "Wait for current run"
+        }
+      ],
+      "Default": "Skipped - another run will load these files"
+    },
+    "Wait for current run": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "List running executions"
+    },
+    "Skipped - another run will load these files": {
+      "Type": "Succeed"
+    },
+    "Bronze (re-01-bronze)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-01-bronze"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Silver (re-02-silver)"
+    },
+    "Silver (re-02-silver)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-02-silver"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Gold (re-03-gold)"
+    },
+    "Gold (re-03-gold)": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "re-03-gold"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Glue.ConcurrentRunsExceededException"
+          ],
+          "IntervalSeconds": 60,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "Pipeline failed"
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Pipeline succeeded"
+    },
+    "Pipeline succeeded": {
+      "Type": "Succeed"
+    },
+    "Pipeline failed": {
+      "Type": "Fail",
+      "Error": "PipelineFailed",
+      "Cause": "A Glue job failed. Click the red step in the graph to see which one and why."
+    }
+  }
+}
