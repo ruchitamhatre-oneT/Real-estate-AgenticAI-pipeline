@@ -1,5 +1,6 @@
 import type { HistoryItem } from "@/bim4d/types/status.types";
-import { fmtDate, fmtDateTime, fmtMoney } from "@/bim4d/lib/dates";
+import { fmtDate, fmtDateTime } from "@/lib/dates";
+import { fmtNumber } from "@/lib/format";
 import { cn } from "@/bim4d/lib/cn";
 
 export function ProgressHistory({ items }: { items: HistoryItem[] }) {
@@ -16,7 +17,7 @@ export function ProgressHistory({ items }: { items: HistoryItem[] }) {
           {h.remarks && <p className="text-slate-600">{h.remarks}</p>}
           <p className="text-slate-400">
             {h.reported_by}
-            {h.actual_cost !== null ? ` · cost ${fmtMoney(h.actual_cost)}` : ""}
+            {h.actual_cost !== null ? ` · cost ${fmtNumber(h.actual_cost, 0)}` : ""}
             {h.after_as_of ? " · after selected date" : ""}
           </p>
           {h.source && (

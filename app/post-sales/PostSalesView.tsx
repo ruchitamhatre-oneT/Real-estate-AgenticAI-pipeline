@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { sar, pct } from "@/lib/format";
+import { fmtMonthYear as monthYear } from "@/lib/dates";
 import { Card, Kpi, ProgressBar, SampleBadge, StatusPill } from "@/components/ui";
 import Tabs from "@/components/Tabs";
 import { AgeingChart } from "@/components/charts";
@@ -10,8 +11,6 @@ import type { Feed, Row } from "@/lib/types";
 
 const TABS = ["Collections", "Construction", "Possession", "Customer Service"] as const;
 type Tab = (typeof TABS)[number];
-const monthYear = (d: string | null) =>
-  d ? new Date(d).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : "—";
 
 interface Props {
   collections: ReturnType<typeof buildCollections>;

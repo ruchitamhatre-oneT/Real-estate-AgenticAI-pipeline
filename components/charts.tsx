@@ -3,6 +3,7 @@
 import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { STATUS_COLOR, byId, short } from "@/lib/format";
 import type { Row } from "@/lib/types";
+import { yearMonth as monthLabel } from "@/lib/dates";
 
 const AXIS = { stroke: "#5b667a", fontSize: 11 };
 const TIP = { contentStyle: { background: "#0f1626", border: "1px solid #1f2a40", borderRadius: 8 }, cursor: { fill: "#ffffff08" } };
@@ -13,7 +14,7 @@ type TipValue = number | string | readonly (number | string)[] | undefined;
 const n = (v: TipValue) => Number(Array.isArray(v) ? v[0] : v);
 const money = (v: TipValue) => `SAR ${short(n(v))}`;
 const percent = (d: number) => (v: TipValue) => `${n(v).toFixed(d)}%`;
-const monthLabel = (d: unknown) => (d ? String(d).slice(0, 7) : "");
+
 
 type NameValue = { name: string; value: number };
 

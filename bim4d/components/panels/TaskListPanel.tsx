@@ -5,7 +5,7 @@ import { Search } from "lucide-react";
 import type { Status, StatusMeta, TimelineTask } from "@/bim4d/types/status.types";
 import type { StatusAt } from "@/bim4d/features/viewer/hooks/useViewerData";
 import { STATUS_ORDER } from "@/bim4d/lib/status";
-import { fmtShort } from "@/bim4d/lib/dates";
+import { fmtShort } from "@/lib/dates";
 import { Dot, ProgressBar } from "@/bim4d/components/ui";
 import { cn } from "@/bim4d/lib/cn";
 

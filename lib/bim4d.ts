@@ -15,7 +15,10 @@ import type {
   Timeline,
 } from "@/bim4d/types/status.types";
 import { getView } from "./athena";
+import { diffDays, fmtDate as fmt, isIsoDate, toIsoDate as iso } from "./dates";
+import { round, toNumber as num } from "./format";
 import { byConstruction, modelUrl, type FourDModel } from "./fourd";
+import { errorMessage, log } from "./log";
 import type { Row } from "./types";
 
 // Server-side data layer for the 4D viewer. Everything comes from the lakehouse gold views,
@@ -50,19 +53,10 @@ export const STATUS_META: Record<Status, StatusMeta> = {
 // Higher = needs more attention. Used to combine several tasks on one element (engine.SEVERITY).
 const SEVERITY: Partial<Record<Status, number>> = { completed: 0, not_started: 1, in_progress: 2, late_start: 3, delayed: 4, stalled: 5 };
 
-// ---------------------------------------------------------------- small helpers
-const DAY = 86_400_000;
-const iso = (v: unknown): string | null => (v == null || v === "" ? null : String(v).slice(0, 10));
-const toTime = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
-const diffDays = (a: string, b: string) => Math.round((toTime(a) - toTime(b)) / DAY);
-const round1 = (n: number) => Math.round(n * 10) / 10;
-const num = (v: unknown): number | null => (v == null || v === "" ? null : Number(v));
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const fmt = (d: string | null) => (d ? `${d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "-");
+// ---------------------------------------------------------------- sentence helpers (texts.py)
+const round1 = (n: number) => round(n, 1);
 const days = (n: number) => (Math.abs(n) === 1 ? `${n} day` : `${n} days`);
 const pctText = (p: number) => `${Number(p)}%`;
-
-export const isIsoDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 // ---------------------------------------------------------------- types of the in-memory model
 interface Rows {
@@ -136,7 +130,7 @@ async function loadRows(code: string): Promise<Rows> {
   const err = [tasks, daily, elements].find((r) => r.error)?.error;
   if (err) throw new DataError(err);
   if (!tasks.data?.length || !daily.data?.length) throw new DataError(`No 4D data for ${code} in the gold views.`, 404);
-  if (history.error) console.warn(`[bim4d:${code}] progress history unavailable: ${history.error}`);
+  if (history.error) log.warn("bim4d.history_unavailable", { construction: code, error: history.error });
   return { tasks: tasks.data, daily: daily.data, elements: elements.data ?? [], history: history.data ?? NO_HISTORY };
 }
 
@@ -177,7 +171,7 @@ async function elementMeta(cfg: Cfg): Promise<ElementMeta> {
       meta = await res.json();
     }
   } catch (e) {
-    console.warn(`[bim4d:${cfg.construction}] element metadata unavailable (${url}): ${e instanceof Error ? e.message : e}`);
+    log.warn("bim4d.element_meta_unavailable", { construction: cfg.construction, url, error: errorMessage(e) });
   }
   memo.meta.set(url, meta);
   return meta;
@@ -572,19 +566,40 @@ export async function elementPayload(model: Model, gid: string, asOf: string | n
   };
 }
 
-/** Shared route-handler wrapper: JSON body, or { code, message } in the viewer's ApiError format. */
+// ---------------------------------------------------------------- route helpers
+/** Route parameters are checked before any lookup: short, URL-safe identifiers only. */
+const SAFE_ID = /^[A-Za-z0-9_$.-]{1,128}$/;
+
+export function assertId(value: string, what: string): string {
+  if (!SAFE_ID.test(value)) throw new DataError(`Invalid ${what}`, 400);
+  return value;
+}
+
+/** ?as_of=YYYY-MM-DD, or null when absent. Any other value is rejected. */
+export function asOfParam(request: Request): string | null {
+  const v = new URL(request.url).searchParams.get("as_of");
+  if (v == null || v === "") return null;
+  if (!isIsoDate(v)) throw new DataError("as_of must be YYYY-MM-DD", 400);
+  return v;
+}
+
+const ERROR_CODES: Record<number, string> = { 400: "VALIDATION_ERROR", 404: "NOT_FOUND", 503: "STORAGE_UNAVAILABLE" };
+
+/**
+ * Shared route-handler wrapper: JSON body, or { code, message } in the viewer's ApiError format.
+ * Expected errors (DataError) keep their message; unexpected ones are logged and answered with a generic message.
+ * Responses may be cached privately for a minute: the data changes at most once per pipeline run.
+ */
 export async function respond(fn: () => Promise<unknown>): Promise<Response> {
   try {
-    return Response.json(await fn());
+    return Response.json(await fn(), { headers: { "Cache-Control": "private, max-age=60" } });
   } catch (e) {
-    const status = e instanceof DataError ? e.status : 500;
-    if (status >= 500) console.error("[bim4d]", e);
+    const known = e instanceof DataError;
+    const status = known ? e.status : 500;
+    if (status >= 500) log.error("bim4d.request_failed", { status, error: errorMessage(e) });
     return Response.json(
-      {
-        code: status === 404 ? "NOT_FOUND" : status === 503 ? "STORAGE_UNAVAILABLE" : "INTERNAL_ERROR",
-        message: e instanceof Error ? e.message : String(e),
-      },
-      { status },
+      { code: ERROR_CODES[status] ?? "INTERNAL_ERROR", message: known ? e.message : "Something went wrong. Please try again." },
+      { status, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

@@ -12,8 +12,10 @@ The views are created ONCE with re_gold_notebook.txt; this job only refreshes th
 
 Job parameters: --datalake-formats iceberg  (required; Spark / Iceberg settings are in SPARK_CONF below, no --conf needed)
 """
+import os
 import sys
 
+import boto3
 from awsglue.context import GlueContext
 from awsglue.job import Job
 from awsglue.utils import getResolvedOptions
@@ -21,14 +23,35 @@ from pyspark import SparkConf
 from pyspark.context import SparkContext
 
 args = getResolvedOptions(sys.argv, ["JOB_NAME"])
+# ---------------------------------------------------------------- settings
+# No account-specific values in code. Optional job parameters (Glue -> Job details -> Job parameters):
+#   --ACCOUNT_ID    default: the account the job runs in (STS)
+#   --REGION        default: the job's region
+#   --TABLE_BUCKET  S3 table bucket with the bronze / silver / gold namespaces (default re-lakehouse-ot)
+#   --RAW_BUCKET    general purpose bucket: raw files and the MV warehouse (default re-lakehouse-raw-ot)
+# Still required: --datalake-formats iceberg (loads the Iceberg jars).
+
+
+def optional_arg(name, default=None):
+    """Value of job parameter --<name> if the job was started with it, else default."""
+    if f"--{name}" in sys.argv:
+        return getResolvedOptions(sys.argv, [name])[name]
+    return default
+
+
+REGION = (optional_arg("REGION") or os.environ.get("AWS_REGION")
+          or os.environ.get("AWS_DEFAULT_REGION") or boto3.session.Session().region_name)
+if not REGION:
+    raise RuntimeError("Cannot tell the AWS region: pass --REGION")
+ACCOUNT_ID = optional_arg("ACCOUNT_ID") or boto3.client("sts", region_name=REGION).get_caller_identity()["Account"]
+TABLE_BUCKET = optional_arg("TABLE_BUCKET", "re-lakehouse-ot")
+RAW_BUCKET = optional_arg("RAW_BUCKET", "re-lakehouse-raw-ot")
+WAREHOUSE = f"s3://{RAW_BUCKET}/mv-warehouse/"
+print(f"settings: account={ACCOUNT_ID} region={REGION} table_bucket={TABLE_BUCKET} raw_bucket={RAW_BUCKET}")
+
 # ---------------------------------------------------------------- Spark / Iceberg config
 # Set here instead of the Glue console "--conf" job parameter. These must be set BEFORE
 # the SparkContext starts (spark.sql.extensions cannot be changed afterwards).
-# Still needed in the console: --datalake-formats = iceberg (loads the Iceberg jars).
-ACCOUNT_ID = "904188855316"
-REGION = "ap-south-1"
-TABLE_BUCKET = "re-lakehouse-ot"                     # S3 table bucket (namespaces bronze/silver/gold)
-WAREHOUSE = "s3://re-lakehouse-raw-ot/mv-warehouse/"
 SPARK_CONF = {
     "spark.sql.extensions": "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions",
     "spark.sql.catalog.s3t_catalog": "org.apache.iceberg.spark.SparkCatalog",

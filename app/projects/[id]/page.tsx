@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getView } from "@/lib/athena";
 import { FOURD_PROJECTS } from "@/lib/fourd";
-import { pct, sar } from "@/lib/format";
+import { pct, round, sar } from "@/lib/format";
 import { Card, ErrorBox, Kpi, StatusPill } from "@/components/ui";
 import Construction4D from "@/components/Construction4D";
 import { loaded } from "@/lib/types";
@@ -11,7 +11,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 
 export const dynamic = "force-dynamic";
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => round(n, 2);
 
 export default async function ProjectPage({ params, searchParams }: Props) {
   const { id } = await params;

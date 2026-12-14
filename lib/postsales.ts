@@ -3,9 +3,7 @@
 // re_sales_monthly, con_hse_quality, con_project_scorecard.
 import { sum } from "./format";
 import type { Row } from "./types";
-
-const monthLabel = (d: string) =>
-  new Date(d).toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+import { fmtMonth as monthLabel } from "./dates";
 
 /** re_project_id -> { name, city, constructionId } from the inventory view. */
 export function projectMap(inventory: Row[]) {

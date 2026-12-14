@@ -1,5 +1,6 @@
 import type { HistoryItem, TaskBase, TaskState } from "@/bim4d/types/status.types";
-import { fmtDate, fmtMoney } from "@/bim4d/lib/dates";
+import { fmtDate } from "@/lib/dates";
+import { fmtNumber } from "@/lib/format";
 import { ProgressBar, StatusBadge } from "@/bim4d/components/ui";
 import { ProgressHistory } from "./ProgressHistory";
 
@@ -66,8 +67,8 @@ export function TaskStateCard({ task, state, history, compact }: { task: TaskBas
         <Row label="Actual start">{fmtDate(state.actual_start)}</Row>
         <Row label="Actual finish">{fmtDate(state.actual_end)}</Row>
         <Row label="Last report">{fmtDate(state.last_report_date)}</Row>
-        {task.planned_cost !== null && <Row label="Planned cost">{fmtMoney(task.planned_cost)}</Row>}
-        {state.actual_cost !== null && <Row label="Actual cost">{fmtMoney(state.actual_cost)}</Row>}
+        {task.planned_cost !== null && <Row label="Planned cost">{fmtNumber(task.planned_cost, 0)}</Row>}
+        {state.actual_cost !== null && <Row label="Actual cost">{fmtNumber(state.actual_cost, 0)}</Row>}
         {task.wbs && <Row label="WBS">{task.wbs}</Row>}
       </dl>
       {state.last_remarks && <p className="rounded bg-slate-50 px-2 py-1 text-xs italic text-slate-600">“{state.last_remarks}”</p>}

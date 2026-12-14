@@ -1,14 +1,15 @@
 "use client";
 
-import { pct, sar, sum } from "@/lib/format";
+import { fmtNumber as num, pct, sar, sum } from "@/lib/format";
+import { isoOrDash as day } from "@/lib/dates";
 import { Card, Kpi, Pending, ProgressBar, SampleBadge, StatusPill } from "@/components/ui";
 import { CapexChart, CashTrend } from "@/components/charts";
 import type { Feed, Row } from "@/lib/types";
 
 const byMonth = (a: Row, b: Row) => String(a.month).localeCompare(String(b.month));
-const num = (v: number | null | undefined, d = 1) => (v == null ? "—" : Number(v).toLocaleString("en-US", { maximumFractionDigits: d }));
+
 const kpiVal = (v: number | null | undefined, unit: string) => (v == null ? "—" : unit === "SAR" ? sar(v) : unit === "count" ? num(v, 0) : num(v, 2));
-const day = (d: unknown) => (d ? String(d).slice(0, 10) : "—");
+
 
 /** Cash position, headroom and debt facilities. */
 export function CashTab({ cash, debt }: { cash: Feed; debt: Feed }) {

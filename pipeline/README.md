@@ -3,6 +3,10 @@
 Status: applied. The patched bronze, silver and gold jobs run in AWS and the counts below were verified (December 2026).
 Still to do: create `con_4d_progress_history` (one cell in `gold_new_views.py`) and redeploy `re-03-gold.py`.
 
+Settings: the three jobs no longer hard-code the account, region or buckets. Optional job parameters `--ACCOUNT_ID`
+(default: the job's account via STS), `--REGION` (default: the job's region), `--TABLE_BUCKET` (default `re-lakehouse-ot`),
+`--RAW_BUCKET` (default `re-lakehouse-raw-ot`); silver also takes `--AS_OF_DATE`. Each job logs the values it used.
+
 Orchestration: EventBridge `re-raw-upload-rule` -> Step Functions `re-lakehouse-pipeline` (bronze -> silver -> gold).
 The QuickSight refresh steps were removed on 2026-12-14 (the website replaces QuickSight); definition in `stepfunctions/`.
 Project P16 (the 4D model's building) was appended through `4d-project/raw/construction/*/*_p16.csv`.

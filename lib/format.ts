@@ -2,6 +2,18 @@ import type { Row } from "./types";
 
 type Num = number | null | undefined;
 
+/** Number from an Athena cell; empty values -> null. */
+export const toNumber = (v: unknown): number | null => (v == null || v === "" ? null : Number(v));
+
+/** Round to `d` decimals. */
+export const round = (n: number, d = 2): number => {
+  const f = 10 ** d;
+  return Math.round(n * f) / f;
+};
+
+/** "—" for missing values, else the value as text. */
+export const orDash = (v: unknown): string => (v == null || v === "" ? "—" : String(v));
+
 export function sar(n: Num): string {
   if (n === null || n === undefined) return "—";
   const a = Math.abs(n);
@@ -10,6 +22,10 @@ export function sar(n: Num): string {
   if (a >= 1e3) return `SAR ${(n / 1e3).toFixed(0)}K`;
   return `SAR ${n.toFixed(0)}`;
 }
+
+/** Plain number with thousands separators; "—" for missing values. */
+export const fmtNumber = (n: Num, d = 1): string =>
+  n == null ? "—" : Number(n).toLocaleString("en-US", { maximumFractionDigits: d });
 
 export const pct = (n: Num, d = 1): string => (n === null || n === undefined ? "—" : `${n.toFixed(d)}%`);
 

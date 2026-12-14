@@ -2,6 +2,7 @@ import { getView } from "@/lib/athena";
 import { buildPreSales } from "@/lib/presales";
 import { buildBookingVsCollection, buildCollections, buildPossessions } from "@/lib/postsales";
 import { pct, sar, weightedProgress } from "@/lib/format";
+import { fmtMonthYear as monthYear } from "@/lib/dates";
 import { Card, ErrorBox, FunnelBars, Kpi, ProgressBar, StatusPill } from "@/components/ui";
 import { AgeingChart, HealthDonut, TrendChart } from "@/components/charts";
 import { fourdIds } from "@/lib/fourd";
@@ -10,8 +11,6 @@ import Directory from "./Directory";
 
 export const dynamic = "force-dynamic"; // read live data, not at build time
 
-const monthYear = (d: string | null) =>
-  d ? new Date(d).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : "—";
 
 export default async function Overview() {
   const [sc, inv, fun, mon, inst, col, pos] = await Promise.all([

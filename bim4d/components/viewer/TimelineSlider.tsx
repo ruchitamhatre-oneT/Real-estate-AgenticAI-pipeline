@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Pause, Play, SkipBack } from "lucide-react";
-import { addDays, diffDays, fmtDate, fmtMonth } from "@/bim4d/lib/dates";
+import { addDays, diffDays, fmtDate, fmtMonth } from "@/lib/dates";
 import type { Status, StatusMeta } from "@/bim4d/types/status.types";
 import { STATUS_ORDER } from "@/bim4d/lib/status";
 import { Dot } from "@/bim4d/components/ui";

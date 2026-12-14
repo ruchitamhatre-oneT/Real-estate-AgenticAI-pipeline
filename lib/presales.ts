@@ -2,9 +2,7 @@
 // re_inventory_summary, re_sales_funnel, re_sales_monthly.
 import { sum } from "./format";
 import type { Row } from "./types";
-
-const monthLabel = (d: string) =>
-  new Date(d).toLocaleDateString("en-GB", { month: "short", year: "2-digit", timeZone: "UTC" });
+import { fmtMonth as monthLabel } from "./dates";
 
 export interface ProjectSales {
   id: string;

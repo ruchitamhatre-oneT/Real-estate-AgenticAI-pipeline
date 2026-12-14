@@ -8,6 +8,8 @@ import { Card, Kpi, ProgressBar, StatusPill } from "@/components/ui";
 import Tabs from "@/components/Tabs";
 import { LevelStack, ProgressCurve } from "@/components/charts";
 import type { Row } from "@/lib/types";
+import { isoOrDash as day } from "@/lib/dates";
+import { orDash as dash } from "@/lib/format";
 
 // The 3D viewer (three.js) is large, so it loads only when the 4D Model tab opens.
 const Viewer4D = dynamic(() => import("@/bim4d/Viewer4D"), {
@@ -19,8 +21,6 @@ const TABS = ["Progress", "Tasks", "4D Model"] as const;
 type Tab = (typeof TABS)[number];
 const VIEW_PARAM: Record<Tab, string | null> = { Progress: null, Tasks: "tasks", "4D Model": "4d" };
 const tabFromView = (view: string | null): Tab => TABS.find((t) => VIEW_PARAM[t] === view) ?? TABS[0];
-const day = (d: unknown) => (d ? String(d).slice(0, 10) : "—");
-const dash = (v: unknown) => (v == null ? "—" : String(v));
 
 interface Props {
   /** construction code of the model (the `construction` column of the con_4d_* views) */

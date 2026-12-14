@@ -7,3 +7,5 @@ node_modules/
 4D-BIM/
 tsconfig.tsbuildinfo
 next-env.d.ts
+mcp-server/build/
+mcp-server/dist/
