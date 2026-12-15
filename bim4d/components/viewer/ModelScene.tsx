@@ -176,12 +176,26 @@ export function ModelScene({ url, statusOf, colors, levelOf, selected, onPick, o
     }
   };
 
-  // full repaint when status/date/filters/selection change
+  // full repaint when status/date/filters change (every element can look different)
   useEffect(() => {
     if (!index) return;
     for (const [gid, meshes] of index) applyOne(gid, meshes);
+    lastSelected.current = state.current.selected;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, statusOf, colors, levelOf, selected, colorMode, futureMode, showUnlinked, showEdges, hiddenLevels]);
+  }, [index, statusOf, colors, levelOf, colorMode, futureMode, showUnlinked, showEdges, hiddenLevels]);
+
+  // A click only changes the elements that entered or left the selection, so repaint just those.
+  // (Repainting the whole model on every click is what made clicking feel slow.)
+  const lastSelected = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!index) return;
+    const prev = lastSelected.current;
+    lastSelected.current = selected;
+    if (prev === selected) return;
+    for (const gid of prev) if (!selected.has(gid) && index.has(gid)) applyOne(gid, index.get(gid)!);
+    for (const gid of selected) if (!prev.has(gid) && index.has(gid)) applyOne(gid, index.get(gid)!);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected, index]);
 
   // hover only repaints the two affected elements
   const lastHover = useRef<string | null>(null);

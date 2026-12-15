@@ -52,9 +52,35 @@ function Properties({ props }: { props: Record<string, Record<string, unknown>> 
   );
 }
 
-function ElementView({ code, gid, asOf }: { code: string; gid: string; asOf: string }) {
+interface ElementViewProps {
+  code: string;
+  gid: string;
+  asOf: string;
+  info?: ElementInfo;
+  status: StatusAt;
+  meta: Record<Status, StatusMeta>;
+}
+
+function ElementView({ code, gid, asOf, info, status, meta }: ElementViewProps) {
   const { data, isLoading, error, isFetching } = useElementDetail(code, gid, asOf);
-  if (isLoading) return <Spinner className="py-10" label="Loading element…" />;
+  // Until the details arrive (or while switching elements), show what the timeline already says about it.
+  const loadingOther = isFetching && data?.element.global_id !== gid;
+  if (isLoading || loadingOther) {
+    const m = meta[status.status];
+    return (
+      <div className="space-y-4 p-4">
+        <div>
+          <div className="text-[11px] font-medium uppercase tracking-wide text-slate-500">{info?.cls.replace(/^Ifc/, "")}</div>
+          <h3 className="break-words text-base font-semibold text-slate-900">{info?.name || gid}</h3>
+          <div className="mt-2">
+            <StatusBadge label={m.label} color={m.color} />
+            {status.status !== "no_link" && <p className="mt-1 text-xs text-slate-500">{Math.round(status.pct)}% complete</p>}
+          </div>
+        </div>
+        <Spinner className="py-6" label="Loading task details…" />
+      </div>
+    );
+  }
   if (error || !data) return <p className="p-4 text-sm text-red-600">{errorMessage(error)}</p>;
   const e = data.element;
   return (
@@ -167,7 +193,16 @@ export function DetailsPanel(props: Props) {
     body = <TaskView code={props.code} taskCode={selectedTask} asOf={props.asOf} />;
   } else if (selected.length === 1) {
     title = "Element";
-    body = <ElementView code={props.code} gid={selected[0]} asOf={props.asOf} />;
+    body = (
+      <ElementView
+        code={props.code}
+        gid={selected[0]}
+        asOf={props.asOf}
+        info={props.elements.get(selected[0])}
+        status={props.statusOf(selected[0])}
+        meta={props.meta}
+      />
+    );
   } else if (selected.length > 1) {
     title = "Selection";
     body = <MultiView {...props} />;

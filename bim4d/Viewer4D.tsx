@@ -20,7 +20,8 @@ import { useDebounce } from "@/bim4d/hooks/useDebounce";
 import { setQuery } from "@/bim4d/lib/url";
 import { isIsoDate } from "@/lib/dates";
 import type { Status } from "@/bim4d/types/status.types";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
+import { statusApi } from "@/bim4d/api/status.api";
 import { makeQueryClient } from "@/bim4d/lib/queryClient";
 import "@/bim4d/styles/reset.css";
 import "@/bim4d/styles/bim4d.css";
@@ -46,6 +47,22 @@ function HoverTip({ names, statusOf, meta }: { names: Map<string, { name: string
       </div>
     </div>
   );
+}
+
+/** Starts loading an element's details while the pointer rests on it, so the panel is ready when it is clicked.
+ *  Its own component, so hover changes do not re-render the whole viewer page. */
+function HoverPrefetch({ code, asOf }: { code: string; asOf: string }) {
+  const queryClient = useQueryClient();
+  const hovered = useViewerStore((s) => s.hovered);
+  const settled = useDebounce(hovered, 150);
+  useEffect(() => {
+    if (!settled || !asOf) return;
+    void queryClient.prefetchQuery({
+      queryKey: ["element", code, settled, asOf],
+      queryFn: () => statusApi.element(code, settled, asOf),
+    });
+  }, [settled, asOf, code, queryClient]);
+  return null;
 }
 
 function ViewerPage({ code }: { code: string }) {
@@ -83,6 +100,8 @@ function ViewerPage({ code }: { code: string }) {
 
   const date = asOf || t?.today || "";
   const detailDate = useDebounce(date, 300);
+
+
 
   // keep the view in the URL (refresh / share / back restore it); replace = no history entry per click
   useEffect(() => {
@@ -200,6 +219,7 @@ function ViewerPage({ code }: { code: string }) {
               <ViewerToolbar levels={t.levels} hasSelection={selected.size > 0} />
               <StatusLegend meta={meta} counts={elementCounts} active={legendFilter} onToggle={selectStatus} />
               <HoverTip names={elements} statusOf={statusAt} meta={meta} />
+              <HoverPrefetch code={code} asOf={detailDate} />
               {noTasks && (
                 <div className="absolute left-1/2 top-16 z-10 -translate-x-1/2 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-800 shadow">
                   No schedule imported yet. All elements show as “No schedule link”.

@@ -51,10 +51,12 @@ interface State {
   client: AthenaClient | null;
   cache: Map<string, { at: number; rows: Row[] }>;
   inflight: Map<string, Promise<Row[]>>;
+  failures: Map<string, { until: number; feed: Feed }>;
 }
 const g = globalThis as typeof globalThis & { __athena?: State };
-g.__athena ??= { client: null, cache: new Map(), inflight: new Map() };
+g.__athena ??= { client: null, cache: new Map(), inflight: new Map(), failures: new Map() };
 g.__athena.inflight ??= new Map();
+g.__athena.failures ??= new Map();
 const state = g.__athena;
 
 function client(): AthenaClient {
@@ -162,22 +164,53 @@ export async function getView(name: ViewName, filter: Filter = {}): Promise<Feed
   }
 
   const cacheKey = keys.length ? `${name}?${keys.map((k) => `${k}=${filter[k]}`).join("&")}` : name;
-  const hit = state.cache.get(cacheKey);
-  if (hit && Date.now() - hit.at < athena.cacheTtlMs) return { data: hit.rows, error: null };
 
-  let pending = state.inflight.get(cacheKey);
-  if (!pending) {
-    const where = keys.length ? ` WHERE ${keys.map((k) => `"${k}" = ?`).join(" AND ")}` : "";
-    const params = keys.map((k) => `'${filter[k]!.replaceAll("'", "''")}'`);
-    const sql = `SELECT * FROM "${athena.dataSource}"."${athena.database}"."${name}"${where}`;
-    pending = runQuery(sql, params).finally(() => state.inflight.delete(cacheKey));
-    state.inflight.set(cacheKey, pending);
+  /** Starts (or joins) the one Athena query for this key and stores the result in the cache when it succeeds. */
+  const refresh = (): Promise<Row[]> => {
+    let pending = state.inflight.get(cacheKey);
+    if (!pending) {
+      const where = keys.length ? ` WHERE ${keys.map((k) => `"${k}" = ?`).join(" AND ")}` : "";
+      const params = keys.map((k) => `'${filter[k]!.replaceAll("'", "''")}'`);
+      const sql = `SELECT * FROM "${athena.dataSource}"."${athena.database}"."${name}"${where}`;
+      pending = runQuery(sql, params)
+        .then((rows) => {
+          state.cache.set(cacheKey, { at: Date.now(), rows });
+          return rows;
+        })
+        .finally(() => state.inflight.delete(cacheKey));
+      state.inflight.set(cacheKey, pending);
+    }
+    return pending;
+  };
+
+  // Recent failures are remembered too. Otherwise a missing optional view (e.g. con_4d_progress_history)
+  // costs a full Athena round trip on every request that touches it.
+  const failed = state.failures.get(cacheKey);
+  if (failed && Date.now() < failed.until) return failed.feed;
+
+  const hit = state.cache.get(cacheKey);
+  if (hit) {
+    // Stale-while-revalidate: an expired entry is still served at once, and refreshed in the background.
+    // If the refresh fails, the old rows stay in place and the next request tries again.
+    if (Date.now() - hit.at >= athena.cacheTtlMs) {
+      refresh().catch((e) => log.warn("athena.refresh_failed", { view: name, message: errorMessage(e) }));
+    }
+    return { data: hit.rows, error: null };
   }
+
   try {
-    const rows = await pending;
-    state.cache.set(cacheKey, { at: Date.now(), rows });
+    const rows = await refresh();
+    state.failures.delete(cacheKey);
     return { data: rows, error: null };
   } catch (e) {
-    return toFeedError(name, e);
+    const feed = toFeedError(name, e);
+    // A missing view stays missing until the pipeline runs: remember it for the cache TTL. Other errors: 30 s.
+    state.failures.set(cacheKey, { until: Date.now() + (feed.missing ? athena.cacheTtlMs : 30_000), feed });
+    return feed;
   }
+}
+
+/** Loads views into the cache ahead of the first request. Never throws. */
+export async function prewarm(views: readonly ViewName[]): Promise<void> {
+  await Promise.all(views.map((v) => getView(v)));
 }
