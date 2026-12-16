@@ -27,7 +27,8 @@ let cached: Readonly<ReturnType<typeof load>> | null = null;
 
 function load() {
   return {
-    awsRegion: required("AWS_REGION"),
+    // Netlify sets AWS_REGION itself and ignores a custom value, so a demo host can supply DASH_AWS_REGION instead.
+    awsRegion: process.env.DASH_AWS_REGION?.trim() || required("AWS_REGION"),
     athena: {
       /** Athena data source of the S3 table bucket, e.g. s3tablescatalog/re-lakehouse-ot */
       dataSource: required("ATHENA_DATA_SOURCE"),
