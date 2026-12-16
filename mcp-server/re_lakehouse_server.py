@@ -489,14 +489,15 @@ def query_iceberg_table(sql: str) -> dict:
     if state != "SUCCEEDED":
         return {"error": q["Status"].get("StateChangeReason", state)[:500], "query_id": qid}
 
-    rows = athena.get_query_results(QueryExecutionId=qid, MaxResults=MAX_ROWS + 1)["ResultSet"]["Rows"]
+    page = athena.get_query_results(QueryExecutionId=qid, MaxResults=MAX_ROWS + 1)
+    rows = page["ResultSet"]["Rows"]
     header = [c.get("VarCharValue") for c in rows[0]["Data"]] if rows else []
     data = [dict(zip(header, [c.get("VarCharValue") for c in r["Data"]])) for r in rows[1:]]
     data = [{k: v for k, v in r.items() if not (k or "").startswith("__ivm_")} for r in data]
     return {
         "rows": data[:MAX_ROWS],
         "row_count": len(data[:MAX_ROWS]),
-        "truncated": len(data) > MAX_ROWS,
+        "truncated": bool(page.get("NextToken")) or len(data) > MAX_ROWS,
         "data_scanned_bytes": scanned,
         "query_id": qid,  # find it in Athena -> Recent queries / CloudTrail
     }

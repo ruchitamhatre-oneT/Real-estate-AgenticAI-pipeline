@@ -189,10 +189,10 @@ export async function getView(name: ViewName, filter: Filter = {}): Promise<Feed
   if (failed && Date.now() < failed.until) return failed.feed;
 
   const hit = state.cache.get(cacheKey);
-  if (hit) {
-    // Stale-while-revalidate: an expired entry is still served at once, and refreshed in the background.
-    // If the refresh fails, the old rows stay in place and the next request tries again.
-    if (Date.now() - hit.at >= athena.cacheTtlMs) {
+  const ageMs = hit ? Date.now() - hit.at : 0;
+  // Allow one extra TTL for background refresh, then require a successful read.
+  if (hit && ageMs < 2 * athena.cacheTtlMs) {
+    if (ageMs >= athena.cacheTtlMs && !state.inflight.has(cacheKey)) {
       refresh().catch((e) => log.warn("athena.refresh_failed", { view: name, message: errorMessage(e) }));
     }
     return { data: hit.rows, error: null };

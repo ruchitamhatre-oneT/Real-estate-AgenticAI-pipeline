@@ -60,8 +60,8 @@ export default function Construction4DView({ construction, kpi, tasks, levels, i
       date: String(r.kpi_date),
       planned: r.planned_percent,
       actual: r.is_past ? r.actual_percent : undefined,
-      // The projection starts at the last real point so the dashed line joins the solid one.
-      projected: !r.is_past || r === lastPast ? r.actual_percent : undefined,
+      // No further progress. Keep the same weighting as the last measured point.
+      projected: !r.is_past || r === lastPast ? lastPast?.actual_percent : undefined,
     }));
     return { curve, now: lastPast };
   }, [kpi]);

@@ -3,6 +3,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ChatPanel from "./ChatPanel";
+import { LogOut } from "lucide-react";
 
 const NAV: [string, string][] = [
   ["/overview", "Overview"],
@@ -12,8 +14,9 @@ const NAV: [string, string][] = [
   ["/projects", "Projects"],
 ];
 
-export default function Shell({ children }: { children: ReactNode }) {
+export default function Shell({ children, providerName }: { children: ReactNode; providerName: string }) {
   const path = usePathname();
+  if (path === "/login") return children;
   const cls = (to: string) => (path === to || path.startsWith(`${to}/`) ? "active" : "");
   return (
     <>
@@ -27,6 +30,12 @@ export default function Shell({ children }: { children: ReactNode }) {
             <Link key={to} href={to} className={cls(to)}>{label.toUpperCase()}</Link>
           ))}
         </nav>
+        <div className="session-tools">
+          <ChatPanel key={path} path={path} providerName={providerName} />
+          <form method="post" action="/api/session">
+            <button className="chat-icon" title="Sign out" aria-label="Sign out" name="action" value="logout"><LogOut size={18}/></button>
+          </form>
+        </div>
       </header>
       <div className="layout">
         <aside className="sidebar">

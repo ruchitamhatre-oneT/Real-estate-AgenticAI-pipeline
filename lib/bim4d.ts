@@ -1,4 +1,5 @@
 import "server-only";
+import { currentUser } from "./session";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { Construction } from "@/bim4d/types/constructions.types";
@@ -172,6 +173,7 @@ async function elementMeta(cfg: Cfg): Promise<ElementMeta> {
     }
   } catch (e) {
     log.warn("bim4d.element_meta_unavailable", { construction: cfg.construction, url, error: errorMessage(e) });
+    return {}; // Retry on the next lookup instead of caching a transient failure.
   }
   memo.meta.set(url, meta);
   return meta;
@@ -591,6 +593,7 @@ const ERROR_CODES: Record<number, string> = { 400: "VALIDATION_ERROR", 404: "NOT
  * Responses may be cached privately for a minute: the data changes at most once per pipeline run.
  */
 export async function respond(fn: () => Promise<unknown>): Promise<Response> {
+  if (!(await currentUser())) return Response.json({ message: "Sign in required" }, { status: 401 });
   try {
     return Response.json(await fn(), { headers: { "Cache-Control": "private, max-age=60" } });
   } catch (e) {

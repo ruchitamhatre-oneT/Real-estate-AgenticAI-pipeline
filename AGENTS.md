@@ -1,3 +1,5 @@
+Read [the Con-dash project guide](./agent.md) before making changes. It covers setup, data flows, the 4D viewer, and verification.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

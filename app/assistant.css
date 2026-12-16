@@ -1,0 +1,47 @@
+.login-screen { min-height:100dvh; display:grid; place-items:center; padding:20px; background:radial-gradient(ellipse at top,#13294b,transparent 64%); }
+.login-card { width:min(100%,410px); background:var(--panel); border:1px solid var(--border); padding:36px; border-radius:18px; box-shadow:0 22px 80px #0004; }
+.login-brand,.login-card button,.session-tools,.ask-ai,.chat-heading,.composer { display:flex; align-items:center; gap:9px; }
+.login-brand { font-size:11px; font-weight:700; letter-spacing:.1em; color:#8db7ff; margin-bottom:34px; }
+.login-card h1 { font-size:25px; margin:0; }
+.login-card p,.chat-empty p { color:#a4b2ca; line-height:1.6; }
+.login-card label { display:block; margin-top:22px; font-weight:500; }
+.login-card input,.composer { background:var(--bg); border:1px solid #30415f; border-radius:10px; padding:12px; color:var(--text); font:inherit; }
+.login-card input { display:block; width:100%; margin-top:8px; }
+.login-card input:focus,.composer:focus-within { outline:2px solid var(--blue); }
+.session-tools { margin-left:auto; flex-shrink:0; }
+.session-tools button,.login-card button { cursor:pointer; font:inherit; color:inherit; border:0; }
+.login-card button,.composer button { background:#326bdf; color:white; border-radius:9px; justify-content:center; }
+.login-card button { padding:13px; margin-top:26px; font-weight:600; width:100%; }
+.session-tools button:disabled { opacity:.42; cursor:default; }
+.session-tools .ask-ai { color:#aacaFF; background:#14274a; padding:8px 13px; border-radius:9px; font-weight:600; }
+.session-tools .chat-icon { display:grid; place-items:center; background:transparent; padding:7px; color:#a8b5cb; }
+.session-tools button:hover:not(:disabled),.login-card button:hover { filter:brightness(1.25); }
+.assistant { position:fixed; inset:0 0 0 auto; margin:0; padding:0; width:min(445px,100vw); max-width:100vw; height:100dvh; max-height:100dvh; background:var(--panel); color:var(--text); border:0; border-left:1px solid var(--border); box-shadow:-15px 0 60px #0005; }
+.assistant[open] { display:flex; flex-direction:column; }
+.assistant::backdrop { background:#04081466; }
+.chat-heading { padding:16px; border-bottom:1px solid var(--border); }
+.chat-heading span { margin-right:auto; color:#a4b2ca; font-size:12px; text-transform:capitalize; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.chat-feed { flex:1; padding:20px; overflow-y:auto; }
+.chat-empty { margin:12vh 5px 20px; }
+.chat-empty h2 { font-size:21px; margin:14px 0 8px; }
+.chat-empty p { margin:0 0 24px; }
+.session-tools .chat-empty button { text-align:left; display:block; width:100%; padding:13px; margin:9px 0; background:var(--panel-2); border:1px solid #293958; border-radius:10px; }
+.chat-turn { white-space:pre-wrap; overflow-wrap:anywhere; margin-bottom:24px; line-height:1.65; }
+.chat-turn.user { background:#1b365e; margin-left:auto; width:fit-content; max-width:88%; padding:10px 14px; border-radius:14px 14px 3px 14px; }
+.chat-turn strong { display:block; margin-bottom:5px; color:#90baff; }
+.chat-projects { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.chat-projects a { color:#aacaFF; background:#14274a; border:1px solid #304975; border-radius:8px; padding:5px 10px; font-size:13px; }
+.chat-projects a:hover { background:#23426d; }
+.chat-turn small,.chat-note { display:block; color:#9baac1; margin-top:12px; line-height:1.5; }
+.chat-turn [role=alert],.login-card [role=alert] { color:#ffb595; }
+.composer { margin:10px 18px 0; }
+.composer textarea { flex:1; min-width:0; resize:none; background:transparent; border:0; outline:0; color:inherit; font:inherit; line-height:1.5; }
+.composer button { display:grid; place-items:center; width:34px; height:34px; }
+.chat-note { margin:10px 20px 18px; }
+@media(max-width:1160px) {
+  .topbar { gap:6px; height:auto; padding:10px 14px 0; flex-wrap:wrap; }
+  .topnav { order:3; width:100%; overflow-x:auto; gap:18px; }
+  .topnav a { white-space:nowrap; padding:10px 0; }
+  .brand { font-size:11px; max-width:52%; }
+  .brand-logo { flex-shrink:0; }
+}
