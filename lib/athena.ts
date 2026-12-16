@@ -60,7 +60,14 @@ g.__athena.failures ??= new Map();
 const state = g.__athena;
 
 function client(): AthenaClient {
-  state.client ??= new AthenaClient({ region: config().awsRegion });
+  // Netlify reserves the AWS_ACCESS_KEY_ID names, so a demo host can supply DASH_AWS_* instead.
+  // When they are unset the SDK's default chain applies (profile, SSO keys, IAM role).
+  const keyId = process.env.DASH_AWS_ACCESS_KEY_ID?.trim();
+  const secret = process.env.DASH_AWS_SECRET_ACCESS_KEY?.trim();
+  state.client ??= new AthenaClient({
+    region: config().awsRegion,
+    ...(keyId && secret && { credentials: { accessKeyId: keyId, secretAccessKey: secret } }),
+  });
   return state.client;
 }
 
