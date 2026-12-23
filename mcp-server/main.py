@@ -14,7 +14,10 @@ async def unavailable(request):
 required = ("PUBLIC_URL", "COGNITO_POOL_ID", "COGNITO_CLIENT_ID", "COGNITO_DOMAIN",
             "LAKEHOUSE_ACCOUNT", "TABLE_BUCKET", "RAW_BUCKET", "ATHENA_WORKGROUP",
             "MCP_AWS_REGION", "MCP_AWS_ACCESS_KEY_ID", "MCP_AWS_SECRET_ACCESS_KEY")
-if all(os.environ.get(name, "").strip() for name in required):
+def create_app():
+    if not all(os.environ.get(name, "").strip() for name in required):
+        return Starlette(routes=[Route("/{path:path}", unavailable, methods=["GET", "POST", "DELETE"])])
+
     os.environ["MCP_TRANSPORT"] = "http"
     for name in ("AWS_REGION", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"):
         value = os.environ.get("MCP_" + name, "").strip()
@@ -24,6 +27,8 @@ if all(os.environ.get(name, "").strip() for name in required):
             os.environ.pop(name, None)
     from re_lakehouse_server import mcp
 
-    app = mcp.streamable_http_app()
-else:
-    app = Starlette(routes=[Route("/{path:path}", unavailable, methods=["GET", "POST", "DELETE"])])
+    return mcp.streamable_http_app()
+
+
+# Vercel discovers the ASGI application through this module-level assignment.
+app = create_app()
