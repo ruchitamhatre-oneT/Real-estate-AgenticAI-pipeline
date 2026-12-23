@@ -1,5 +1,7 @@
 .env
 node_modules/
+.vercel/
+__pycache__/
 .next/
 .env.*
 !.env.example

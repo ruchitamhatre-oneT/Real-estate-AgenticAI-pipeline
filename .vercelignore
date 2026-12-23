@@ -1,0 +1,12 @@
+.env
+.env.*
+.vercel
+.kiro
+.next
+node_modules
+pipeline
+mcp-server/_original
+mcp-server/build
+mcp-server/dist
+**/__pycache__
+*.tsbuildinfo

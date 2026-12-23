@@ -13,6 +13,14 @@ Follow the framework instructions in [AGENTS.md](./AGENTS.md). Read the relevant
 5. Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` in `.env.local` for live chat. The default model is `gemini-4-hydrogen`. Verify free-tier status in Google AI Studio. Each question normally makes two requests, sending recent turns and the page path, then selected dashboard metrics. Only use approved demo data. Google may use free-tier content to improve products. OpenAI requires explicitly setting `AI_PROVIDER=openai` and `OPENAI_API_KEY`. There is no automatic fallback.
 6. Run `npm run dev` and open `/login`. Server startup warms the cache and can issue Athena queries before the first page visit.
 
+## Vercel preview
+
+- Import the repository root. `app` handles all browser traffic including `/api/chat`, `/api/4d/*` and `/models/*`. The separate `mcp-server` has no public route or caller. The dashboard uses Athena directly, so no service binding is needed.
+- Configure server environment variables in Vercel. Use `DEMO_EMAIL`, `DEMO_PASSWORD_HASH` and `SESSION_SECRET` for sign-in, `AI_PROVIDER=gemini`, `GEMINI_API_KEY` and optionally `GEMINI_MODEL` for chat. Never upload local login files. Restrict preview access.
+- Preserve the dashboard variable names in `.env.example`. The existing `DASH_AWS_ACCESS_KEY_ID` and `DASH_AWS_SECRET_ACCESS_KEY` pair takes precedence when both are populated. For temporary SSO credentials, leave that pair empty and use `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN` together. Verify that the host supplies the intended `AWS_REGION` and credentials before deploying. Vercel loads data on demand per instance.
+- Keep the existing Lambda for external MCP clients. The private Vercel ASGI app returns 503 until configured. See `mcp-server/main.py` for required Cognito and lakehouse settings, plus optional `MCP_AWS_SESSION_TOKEN`. Vercel project environments are shared. Separate variable names do not isolate credentials. Leave MCP credentials unset when unused.
+- Run `vercel dev --local` for local routing checks. Verify login, dashboard data and chat, and check that `/mcp` does not reach Python. Use a protected preview before a live demo.
+
 ## Demo sign-in and assistant
 
 - For a presentation, build once with `npm run build -- --webpack`, then use `npm start`. Sign in and open Overview and P16 before presenting so Athena can populate the cache. Confirm the displayed figures and try each page's suggested questions.
